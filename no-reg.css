@@ -1,0 +1,38 @@
+@font-face {
+  font-family: Solis;
+  src: url('https://jonturner-janrain.github.io/css-test.github.io/Solis-Regular.ttf');
+}
+
+html {
+  background: white;
+  font-family: 'Arial'
+}
+
+#logo {
+  max-width: 300px;
+}
+
+#logo-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: left;
+}
+
+.screen-heading {
+  font-family: Solis; 
+  text-align: left;
+  color: #990099;
+}
+
+/* Hide the "Create Account" / "Sign Up" button on the Sign-In screen */
+.register-button,
+a[href*="register"],
+button[data-action="register"] {
+  display: none !important;
+}
+
+/* Hide the registration screen containers in case someone navigates directly */
+.traditional-registration,
+.registration-acceptance {
+  display: none !important;
+}
