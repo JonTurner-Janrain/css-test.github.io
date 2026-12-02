@@ -36,3 +36,9 @@ button[data-action="register"] {
 .registration-acceptance {
   display: none !important;
 }
+
+[data-render-screen="traditionalRegistration"] {
+  display: none !important;
+}
+
+
