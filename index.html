@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Customer Portal — Sign-In Experience Comparison</title>
+  <style>
+    :root {
+      --brand-primary: #0f4c81;
+      --brand-primary-hover: #0a365c;
+      --brand-accent: #008080;
+      --bg-page: #f4f7fa;
+      --bg-surface: #ffffff;
+      --text-main: #1e293b;
+      --text-muted: #64748b;
+      --border-subtle: #e2e8f0;
+      --badge-open-bg: #e0f2fe;
+      --badge-open-text: #0369a1;
+      --badge-closed-bg: #fef3c7;
+      --badge-closed-text: #92400e;
+      --radius-lg: 14px;
+      --radius-md: 8px;
+      --shadow-card: 0 10px 25px -5px rgba(15, 23, 42, 0.07), 0 4px 10px -3px rgba(15, 23, 42, 0.04);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.55;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Editable Geometric Background Graphic */
+    .bg-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .bg-backdrop svg {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    /* Top Bar */
+    header {
+      position: relative;
+      z-index: 10;
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 1rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--brand-primary), var(--brand-accent));
+      display: grid;
+      place-items: center;
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 1.1rem;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-title {
+      font-size: 1.125rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .brand-subtitle {
+      font-size: 0.8125rem;
+      color: var(--text-muted);
+    }
+
+    .btn-customize {
+      background: var(--bg-surface);
+      color: var(--text-main);
+      border: 1px solid var(--border-subtle);
+      padding: 0.5rem 0.95rem;
+      border-radius: var(--radius-md);
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      transition: all 0.15s ease;
+    }
+
+    .btn-customize:hover {
+      border-color: var(--brand-primary);
+      color: var(--brand-primary);
+    }
+
+    /* Customizer Drawer */
+    .customizer-panel {
+      position: relative;
+      z-index: 9;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 1.5rem 2rem;
+      display: none;
+      box-shadow: 0 12px 24px -8px rgba(15, 23, 42, 0.08);
+    }
+
+    .customizer-panel.open {
+      display: block;
+    }
+
+    .customizer-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+    }
+
+    .customizer-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+
+    .customizer-header h2 {
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .customizer-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 1rem;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .field-group label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .field-group input[type="text"],
+    .field-group input[type="url"] {
+      padding: 0.5rem 0.7rem;
+      border: 1px solid var(--border-subtle);
+      border-radius: 6px;
+      font-size: 0.875rem;
+      color: var(--text-main);
+    }
+
+    .color-row {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .color-row input[type="color"] {
+      width: 38px;
+      height: 34px;
+      border: 1px solid var(--border-subtle);
+      border-radius: 6px;
+      padding: 2px;
+      cursor: pointer;
+      background: transparent;
+    }
+
+    .preset-bar {
+      margin-top: 1rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .presets {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .presets span {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .preset-chip {
+      border: 1px solid var(--border-subtle);
+      background: #f8fafc;
+      padding: 0.3rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .preset-chip:hover {
+      border-color: var(--brand-primary);
+    }
+
+    .swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    /* Main Layout */
+    main {
+      position: relative;
+      z-index: 5;
+      flex: 1;
+      max-width: 1080px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 3.25rem 1.5rem 4rem;
+    }
+
+    .hero {
+      text-align: center;
+      max-width: 720px;
+      margin: 0 auto 3rem;
+    }
+
+    .eyebrow {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--brand-accent);
+      background: rgba(0, 128, 128, 0.08);
+      padding: 0.3rem 0.8rem;
+      border-radius: 999px;
+      margin-bottom: 0.9rem;
+    }
+
+    .hero h1 {
+      font-size: clamp(1.75rem, 3.5vw, 2.45rem);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.2;
+      margin-bottom: 0.9rem;
+    }
+
+    .hero p {
+      font-size: 1.05rem;
+      color: var(--text-muted);
+    }
+
+    /* Comparison Cards */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 1.75rem;
+      align-items: stretch;
+    }
+
+    .option-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 2rem;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .option-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 18px 32px -8px rgba(15, 23, 42, 0.11);
+    }
+
+    .option-card.featured {
+      border: 2px solid var(--brand-primary);
+    }
+
+    .card-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.3rem 0.75rem;
+      border-radius: 999px;
+      width: fit-content;
+      margin-bottom: 1rem;
+    }
+
+    .badge-open {
+      background: var(--badge-open-bg);
+      color: var(--badge-open-text);
+    }
+
+    .badge-closed {
+      background: var(--badge-closed-bg);
+      color: var(--badge-closed-text);
+    }
+
+    .option-card h2 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+
+    .option-card .card-desc {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .feature-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.7rem;
+      margin-bottom: 2rem;
+      padding-top: 1.25rem;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .feature-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.6rem;
+      font-size: 0.9rem;
+      color: var(--text-main);
+    }
+
+    .icon-check {
+      color: var(--brand-accent);
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .icon-lock {
+      color: var(--brand-primary);
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .btn-launch {
+      width: 100%;
+      padding: 0.85rem 1.25rem;
+      border-radius: var(--radius-md);
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn-launch:active {
+      transform: scale(0.99);
+    }
+
+    .btn-primary {
+      background: var(--brand-primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--brand-primary-hover);
+    }
+
+    .btn-secondary {
+      background: #f1f5f9;
+      color: var(--text-main);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .btn-secondary:hover {
+      background: #e2e8f0;
+    }
+
+    /* Modal Preview */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(4px);
+      z-index: 50;
+      display: none;
+      place-items: center;
+      padding: 1.25rem;
+    }
+
+    .modal-backdrop.open {
+      display: grid;
+    }
+
+    .modal-box {
+      background: var(--bg-surface);
+      border-radius: var(--radius-lg);
+      max-width: 460px;
+      width: 100%;
+      padding: 1.75rem;
+      box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.25);
+      position: relative;
+    }
+
+    .modal-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.25rem;
+    }
+
+    .modal-top h3 {
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .btn-close {
+      background: none;
+      border: none;
+      font-size: 1.35rem;
+      line-height: 1;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .mock-screen {
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 1.5rem;
+      background: #fafbfc;
+    }
+
+    .mock-screen h4 {
+      text-align: center;
+      font-size: 1.15rem;
+      margin-bottom: 1.1rem;
+      color: var(--text-main);
+    }
+
+    .mock-input {
+      width: 100%;
+      padding: 0.6rem 0.75rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      background: #ffffff;
+      font-size: 0.875rem;
+      margin-bottom: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .mock-submit {
+      width: 100%;
+      padding: 0.65rem;
+      border-radius: 6px;
+      border: none;
+      background: var(--brand-primary);
+      color: #ffffff;
+      font-weight: 600;
+      font-size: 0.9rem;
+      margin-top: 0.25rem;
+    }
+
+    .mock-links {
+      margin-top: 1rem;
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .mock-links a {
+      color: var(--brand-primary);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .closed-banner {
+      background: #fef3c7;
+      border: 1px solid #fcd34d;
+      color: #92400e;
+      padding: 0.85rem;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      text-align: center;
+      margin: 0.75rem 0;
+    }
+
+    .modal-footer {
+      margin-top: 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .toggle-closed-view {
+      font-size: 0.82rem;
+      color: var(--brand-primary);
+      background: none;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    footer {
+      position: relative;
+      z-index: 5;
+      text-align: center;
+      padding: 1.5rem;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Brand-Agnostic Geometric Backdrop (Automatically inherits --brand-primary & --brand-accent) -->
+  <div class="bg-backdrop" aria-hidden="true">
+    <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="gradTopRight" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" style="stop-color: var(--brand-primary); stop-opacity: 0.09" />
+          <stop offset="100%" style="stop-color: var(--brand-accent); stop-opacity: 0.03" />
+        </linearGradient>
+        <linearGradient id="gradBottomLeft" x1="100%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" style="stop-color: var(--brand-accent); stop-opacity: 0.08" />
+          <stop offset="100%" style="stop-color: var(--brand-primary); stop-opacity: 0.02" />
+        </linearGradient>
+      </defs>
+      <circle cx="1280" cy="120" r="460" fill="url(#gradTopRight)" />
+      <circle cx="140" cy="820" r="420" fill="url(#gradBottomLeft)" />
+      <path d="M0,260 Q480,180 920,310 T1440,220 L1440,0 L0,0 Z" fill="url(#gradTopRight)" opacity="0.5" />
+    </svg>
+  </div>
+
+  <!-- Header -->
+  <header>
+    <div class="brand-lockup">
+      <div class="brand-mark" id="brandInitials">CP</div>
+      <div>
+        <div class="brand-title" id="displayBrandTitle">Customer Access Portal</div>
+        <div class="brand-subtitle" id="displayBrandSubtitle">Authentication Experience Demonstration</div>
+      </div>
+    </div>
+    <button class="btn-customize" id="toggleCustomizerBtn" type="button">
+      <span>Customize Demo Branding &amp; URLs</span>
+    </button>
+  </header>
+
+  <!-- Collapsible Brand & Destination Customizer -->
+  <section class="customizer-panel" id="customizerPanel" aria-label="Demo Customizer">
+    <div class="customizer-inner">
+      <div class="customizer-header">
+        <h2>Tailor Demo Appearance &amp; Live Login Destinations</h2>
+        <button class="btn-close" id="closeCustomizerBtn" type="button" aria-label="Close customizer">&times;</button>
+      </div>
+      <div class="customizer-grid">
+        <div class="field-group">
+          <label for="inputBrandTitle">Organization / Portal Name</label>
+          <input type="text" id="inputBrandTitle" value="Customer Access Portal" />
+        </div>
+        <div class="field-group">
+          <label for="inputBrandSubtitle">Header Subtitle</label>
+          <input type="text" id="inputBrandSubtitle" value="Authentication Experience Demonstration" />
+        </div>
+        <div class="field-group">
+          <label for="inputPrimaryColor">Primary Brand Color</label>
+          <div class="color-row">
+            <input type="color" id="inputPrimaryColor" value="#0f4c81" />
+            <input type="text" id="inputPrimaryHex" value="#0f4c81" />
+          </div>
+        </div>
+        <div class="field-group">
+          <label for="inputAccentColor">Accent Color</label>
+          <div class="color-row">
+            <input type="color" id="inputAccentColor" value="#008080" />
+            <input type="text" id="inputAccentHex" value="#008080" />
+          </div>
+        </div>
+        <div class="field-group">
+          <label for="inputStandardUrl">Standard Login &amp; Registration URL (Optional)</label>
+          <input type="url" id="inputStandardUrl" placeholder="https://your-login-domain/..." />
+        </div>
+        <div class="field-group">
+          <label for="inputLoginOnlyUrl">Login-Only Destination URL (Optional)</label>
+          <input type="url" id="inputLoginOnlyUrl" placeholder="https://your-login-domain/..." />
+        </div>
+      </div>
+      <div class="preset-bar">
+        <div class="presets">
+          <span>Quick Themes:</span>
+          <button type="button" class="preset-chip" data-primary="#0f4c81" data-accent="#008080">
+            <span class="swatch" style="background:#0f4c81"></span> Classic Navy
+          </button>
+          <button type="button" class="preset-chip" data-primary="#1e3a2f" data-accent="#2e7d32">
+            <span class="swatch" style="background:#1e3a2f"></span> Forest Green
+          </button>
+          <button type="button" class="preset-chip" data-primary="#4c1d95" data-accent="#db2777">
+            <span class="swatch" style="background:#4c1d95"></span> Royal Plum
+          </button>
+          <button type="button" class="preset-chip" data-primary="#b91c1c" data-accent="#d97706">
+            <span class="swatch" style="background:#b91c1c"></span> Crimson Enterprise
+          </button>
+        </div>
+        <small style="color: var(--text-muted);">Leave URLs blank to use the built-in interactive screen preview.</small>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Comparison Content -->
+  <main>
+    <section class="hero">
+      <span class="eyebrow">Interactive Comparison</span>
+      <h1>Compare Standard Registration vs. Login-Only Access</h1>
+      <p>
+        Explore how your sign-in experience transitions from open self-service account creation to an existing-members-only portal while preserving password recovery and brand styling.
+      </p>
+    </section>
+
+    <section class="cards-grid">
+      <!-- Option 1: Standard Experience -->
+      <article class="option-card">
+        <div>
+          <span class="card-badge badge-open">Open Self-Service</span>
+          <h2>Standard Login &amp; Registration</h2>
+          <p class="card-desc">
+            The default customer sign-in journey allowing both returning members to log in and new visitors to create an account directly from the login screen.
+          </p>
+          <ul class="feature-list">
+            <li><span class="icon-check">&#10003;</span> Returning users sign in with existing credentials</li>
+            <li><span class="icon-check">&#10003;</span> Displays "Not a member? Sign up for an account" prompt</li>
+            <li><span class="icon-check">&#10003;</span> Self-service account creation form is active</li>
+            <li><span class="icon-check">&#10003;</span> Self-service password reset remains available</li>
+          </ul>
+        </div>
+        <button type="button" class="btn-launch btn-secondary" id="launchStandardBtn">
+          Launch Standard Login Experience &rarr;
+        </button>
+      </article>
+
+      <!-- Option 2: Login-Only Experience -->
+      <article class="option-card featured">
+        <div>
+          <span class="card-badge badge-closed">Existing Users Only</span>
+          <h2>Login-Only Mode</h2>
+          <p class="card-desc">
+            A streamlined sign-in experience tailored for invitation-only, B2B, or pre-provisioned portals where new self-service registrations are disabled.
+          </p>
+          <ul class="feature-list">
+            <li><span class="icon-lock">&#10003;</span> Returning users sign in seamlessly with existing credentials</li>
+            <li><span class="icon-lock">&#10003;</span> Sign-up prompts and registration links are completely removed</li>
+            <li><span class="icon-lock">&#10003;</span> Direct registration requests display "New registrations are closed currently"</li>
+            <li><span class="icon-lock">&#10003;</span> Self-service password reset remains intact for active users</li>
+          </ul>
+        </div>
+        <button type="button" class="btn-launch btn-primary" id="launchLoginOnlyBtn">
+          Launch Login-Only Experience &rarr;
+        </button>
+      </article>
+    </section>
+  </main>
+
+  <footer>
+    Hosted Login Experience Demonstration &bull; Customizable Brand Preview
+  </footer>
+
+  <!-- Interactive Preview Modal (Shown when no external URL is configured) -->
+  <div class="modal-backdrop" id="previewModal" role="dialog" aria-modal="true" aria-labelledby="modalHeading">
+    <div class="modal-box">
+      <div class="modal-top">
+        <h3 id="modalHeading">Sign-In Experience Preview</h3>
+        <button type="button" class="btn-close" id="closeModalBtn" aria-label="Close preview">&times;</button>
+      </div>
+
+      <!-- Mock Sign-In / Closed Registration Screen -->
+      <div class="mock-screen" id="mockScreenBody"></div>
+
+      <div class="modal-footer">
+        <button type="button" class="toggle-closed-view" id="toggleClosedNoticeBtn" style="display:none;">
+          View closed registration notice
+        </button>
+        <button type="button" class="btn-customize" id="modalDoneBtn" style="margin-left:auto;">Close Preview</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Default Configuration (Edit these values to pre-load customer branding and live URLs)
+    const DEFAULT_CONFIG = {
+      brandTitle: "Customer Access Portal",
+      brandSubtitle: "Authentication Experience Demonstration",
+      primaryColor: "#0f4c81",
+      accentColor: "#008080",
+      standardLoginUrl: "",
+      loginOnlyUrl: ""
+    };
+
+    const state = { ...DEFAULT_CONFIG, currentMode: "standard", showingClosedNotice: false };
+
+    // DOM References
+    const root = document.documentElement;
+    const customizerPanel = document.getElementById("customizerPanel");
+    const toggleCustomizerBtn = document.getElementById("toggleCustomizerBtn");
+    const closeCustomizerBtn = document.getElementById("closeCustomizerBtn");
+
+    const inputBrandTitle = document.getElementById("inputBrandTitle");
+    const inputBrandSubtitle = document.getElementById("inputBrandSubtitle");
+    const inputPrimaryColor = document.getElementById("inputPrimaryColor");
+    const inputPrimaryHex = document.getElementById("inputPrimaryHex");
+    const inputAccentColor = document.getElementById("inputAccentColor");
+    const inputAccentHex = document.getElementById("inputAccentHex");
+    const inputStandardUrl = document.getElementById("inputStandardUrl");
+    const inputLoginOnlyUrl = document.getElementById("inputLoginOnlyUrl");
+
+    const displayBrandTitle = document.getElementById("displayBrandTitle");
+    const displayBrandSubtitle = document.getElementById("displayBrandSubtitle");
+    const brandInitials = document.getElementById("brandInitials");
+
+    const previewModal = document.getElementById("previewModal");
+    const modalHeading = document.getElementById("modalHeading");
+    const mockScreenBody = document.getElementById("mockScreenBody");
+    const toggleClosedNoticeBtn = document.getElementById("toggleClosedNoticeBtn");
+
+    function darkenHex(hex, amount = 25) {
+      const clean = hex.replace("#", "");
+      if (clean.length !== 6) return hex;
+      const num = parseInt(clean, 16);
+      const r = Math.max(0, (num >> 16) - amount);
+      const g = Math.max(0, ((num >> 8) & 0x00ff) - amount);
+      const b = Math.max(0, (num & 0x0000ff) - amount);
+      return "#" + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1);
+    }
+
+    function applyBranding() {
+      displayBrandTitle.textContent = state.brandTitle || "Customer Access Portal";
+      displayBrandSubtitle.textContent = state.brandSubtitle || "Authentication Experience Demonstration";
+      const words = (state.brandTitle || "CP").trim().split(/\s+/);
+      brandInitials.textContent = words.slice(0, 2).map(w => w[0]?.toUpperCase() || "").join("") || "CP";
+
+      root.style.setProperty("--brand-primary", state.primaryColor);
+      root.style.setProperty("--brand-primary-hover", darkenHex(state.primaryColor, 22));
+      root.style.setProperty("--brand-accent", state.accentColor);
+    }
+
+    // Customizer Toggle
+    toggleCustomizerBtn.addEventListener("click", () => customizerPanel.classList.toggle("open"));
+    closeCustomizerBtn.addEventListener("click", () => customizerPanel.classList.remove("open"));
+
+    // Live Brand Inputs
+    inputBrandTitle.addEventListener("input", (e) => { state.brandTitle = e.target.value; applyBranding(); });
+    inputBrandSubtitle.addEventListener("input", (e) => { state.brandSubtitle = e.target.value; applyBranding(); });
+
+    inputPrimaryColor.addEventListener("input", (e) => {
+      state.primaryColor = e.target.value;
+      inputPrimaryHex.value = e.target.value;
+      applyBranding();
+    });
+    inputPrimaryHex.addEventListener("change", (e) => {
+      if (/^#[0-9A-Fa-f]{6}$/.test(e.target.value)) {
+        state.primaryColor = e.target.value;
+        inputPrimaryColor.value = e.target.value;
+        applyBranding();
+      }
+    });
+
+    inputAccentColor.addEventListener("input", (e) => {
+      state.accentColor = e.target.value;
+      inputAccentHex.value = e.target.value;
+      applyBranding();
+    });
+    inputAccentHex.addEventListener("change", (e) => {
+      if (/^#[0-9A-Fa-f]{6}$/.test(e.target.value)) {
+        state.accentColor = e.target.value;
+        inputAccentColor.value = e.target.value;
+        applyBranding();
+      }
+    });
+
+    inputStandardUrl.addEventListener("input", (e) => { state.standardLoginUrl = e.target.value.trim(); });
+    inputLoginOnlyUrl.addEventListener("input", (e) => { state.loginOnlyUrl = e.target.value.trim(); });
+
+    // Theme Presets
+    document.querySelectorAll(".preset-chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        state.primaryColor = chip.dataset.primary;
+        state.accentColor = chip.dataset.accent;
+        inputPrimaryColor.value = state.primaryColor;
+        inputPrimaryHex.value = state.primaryColor;
+        inputAccentColor.value = state.accentColor;
+        inputAccentHex.value = state.accentColor;
+        applyBranding();
+      });
+    });
+
+    // Modal Preview Rendering
+    function renderPreview() {
+      if (state.currentMode === "standard") {
+        modalHeading.textContent = "Preview: Standard Login & Registration";
+        toggleClosedNoticeBtn.style.display = "none";
+        mockScreenBody.innerHTML = `
+          <h4>Sign In to ${state.brandTitle}</h4>
+          <div class="mock-input">Email Address</div>
+          <div class="mock-input">Password</div>
+          <button type="button" class="mock-submit">Sign In</button>
+          <div class="mock-links">
+            <a href="#forgot" onclick="return false;">Forgot your password?</a>
+            <span>Not a member? <a href="#register" onclick="return false;">Sign up for an account.</a></span>
+          </div>
+        `;
+      } else if (state.showingClosedNotice) {
+        modalHeading.textContent = "Preview: Direct Registration Attempt";
+        toggleClosedNoticeBtn.style.display = "inline-block";
+        toggleClosedNoticeBtn.textContent = "Back to Sign-In screen";
+        mockScreenBody.innerHTML = `
+          <div class="closed-banner">New registrations are closed currently</div>
+          <div class="mock-links">
+            <a href="#signin" id="backToSignInLink">Return to Sign In</a>
+          </div>
+        `;
+        document.getElementById("backToSignInLink").addEventListener("click", (e) => {
+          e.preventDefault();
+          state.showingClosedNotice = false;
+          renderPreview();
+        });
+      } else {
+        modalHeading.textContent = "Preview: Login-Only Mode";
+        toggleClosedNoticeBtn.style.display = "inline-block";
+        toggleClosedNoticeBtn.textContent = "View closed registration notice";
+        mockScreenBody.innerHTML = `
+          <h4>Sign In to ${state.brandTitle}</h4>
+          <div class="mock-input">Email Address</div>
+          <div class="mock-input">Password</div>
+          <button type="button" class="mock-submit">Sign In</button>
+          <div class="mock-links">
+            <a href="#forgot" onclick="return false;">Forgot your password?</a>
+          </div>
+        `;
+      }
+    }
+
+    function openExperience(mode) {
+      const targetUrl = mode === "standard" ? state.standardLoginUrl : state.loginOnlyUrl;
+      if (targetUrl) {
+        window.open(targetUrl, "_blank", "noopener,noreferrer");
+        return;
+      }
+      state.currentMode = mode;
+      state.showingClosedNotice = false;
+      renderPreview();
+      previewModal.classList.add("open");
+    }
+
+    document.getElementById("launchStandardBtn").addEventListener("click", () => openExperience("standard"));
+    document.getElementById("launchLoginOnlyBtn").addEventListener("click", () => openExperience("loginOnly"));
+
+    toggleClosedNoticeBtn.addEventListener("click", () => {
+      state.showingClosedNotice = !state.showingClosedNotice;
+      renderPreview();
+    });
+
+    function closeModal() {
+      previewModal.classList.remove("open");
+    }
+    document.getElementById("closeModalBtn").addEventListener("click", closeModal);
+    document.getElementById("modalDoneBtn").addEventListener("click", closeModal);
+    previewModal.addEventListener("click", (e) => {
+      if (e.target === previewModal) closeModal();
+    });
+
+    // Initialize
+    applyBranding();
+  </script>
+</body>
+</html>
